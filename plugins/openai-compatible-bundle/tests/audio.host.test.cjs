@@ -85,3 +85,35 @@ test("transcription sends binary multipart, maps language and returns the respon
   f.respond(() => Response.json({ error: { message: "unavailable" } }));
   await assert.rejects(f.invoke("transcribe", { audio }), { code: "PROVIDER_ERROR" });
 });
+
+test("transcription forwards optional context as multipart prompt with omitIfEmpty semantics", async () => {
+  const f = fixture("openai-compatible-bundle", "transcriptions");
+  const audio = f.assets.put(
+    new Blob([Uint8Array.of(0, 127, 128, 255)], { type: "audio/wav" }),
+  );
+  f.respond(() => Response.json({ text: "你好" }));
+
+  // omitIfEmpty 仅省略 undefined / null / ""，不会自动 trim 空白字符串。
+  for (const [label, input, expected] of [
+    ["omitted", { audio }, undefined],
+    ["undefined", { audio, context: undefined }, undefined],
+    ["null", { audio, context: null }, undefined],
+    ["empty string", { audio, context: "" }, undefined],
+    ["whitespace-only", { audio, context: "   " }, "   "],
+    [
+      "non-empty",
+      { audio, context: "Title: Demo\nTerms: Kiss" },
+      "Title: Demo\nTerms: Kiss",
+    ],
+  ]) {
+    assert.deepEqual(await f.invoke("transcribe", input), { text: "你好" });
+    const { body } = f.calls.at(-1).init;
+    assert.ok(body instanceof FormData, label);
+    if (expected === undefined) {
+      assert.equal(body.has("prompt"), false, label);
+    } else {
+      assert.equal(body.has("prompt"), true, label);
+      assert.equal(body.get("prompt"), expected, label);
+    }
+  }
+});

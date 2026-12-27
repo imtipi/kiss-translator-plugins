@@ -804,6 +804,7 @@ groups 和各组 ids 必须非空，所有组的 ID 串联后与输入顺序完�
 type Input = {
   audio: AssetRef;
   language?: string;
+  context?: string;
   requireTimestamps?: boolean;
 };
 type Result = {
@@ -811,6 +812,8 @@ type Result = {
   segments?: Array<{ start: number; end: number; text: string }>;
 };
 ```
+
+`context` 为可选的转写上下文提示词（如视频标题、摘要、专有名词或前文衔接），供支持提示词的 ASR 接口提升识别准确度。由于声明式规则的 `omitIfEmpty` 仅会省略 `undefined`、`null` 和 `""`，不会自动省略纯空白字符串，调用方应在传入前对 `input.context` 执行规范化与 `trim()`（为空时省略该字段）。
 
 YouTube 远程 ASR 上传文件统一为 `audio/mp4`（`.m4a`），直接裁剪缓存中的原始 AAC 帧并封装，不重新编码。后端须支持 M4A；格式不兼容时显示错误，不自动改发 WAV。本地 ASR 仍使用 16 kHz、单声道 WAV。音频缓存继续保存原始压缩分段，分段和句子下载按需封装 M4A；列表显示缓存大小，导出大小和边界可能因封装及完整 AAC 帧略有差异。
 

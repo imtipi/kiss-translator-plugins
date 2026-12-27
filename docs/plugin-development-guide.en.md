@@ -801,6 +801,7 @@ Input additionally supports `document: {title, description, summary, url}`, `ton
 type Input = {
   audio: AssetRef;
   language?: string;
+  context?: string;
   requireTimestamps?: boolean;
 };
 type Result = {
@@ -808,6 +809,8 @@ type Result = {
   segments?: Array<{ start: number; end: number; text: string }>;
 };
 ```
+
+`context` is an optional transcription context prompt (such as video title, summary, proper nouns, or preceding text) used by prompt-capable ASR endpoints to improve recognition accuracy. Because declarative `omitIfEmpty` only omits `undefined`, `null`, and `""` (not whitespace-only strings), callers should normalize and `trim()` `input.context` before passing it (omitting the field when empty).
 
 Remote ASR for YouTube uploads `audio/mp4` (`.m4a`), directly slicing and packaging raw AAC frames from the cache without re-encoding. The backend must support M4A; incompatible formats report errors without automatically switching to WAV. Local ASR uses 16 kHz mono WAV. The audio cache stores original compressed segments, packaging M4A on demand for segment or sentence downloads; lists show cache sizes, and exported sizes/boundaries may vary slightly due to container packaging and complete AAC frames.
 

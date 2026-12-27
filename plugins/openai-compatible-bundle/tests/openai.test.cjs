@@ -21,6 +21,10 @@ test("speech and transcription declare their request and result mappings", () =>
     });
   }
   assert.deepEqual(speech.handlers.synthesizeSpeech.response, { kind: "asset" });
+  assert.deepEqual(transcription.handlers.transcribe.request.body.prompt, {
+    $ref: "input.context",
+    omitIfEmpty: true,
+  });
   assert.deepEqual(transcription.handlers.transcribe.response, {
     kind: "json",
     errorPath: "error.message",
